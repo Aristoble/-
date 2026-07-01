@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>内燃机工作原理模拟器</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.165.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.165.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <path d="M16 14h16v8h4v12h-5l-4 5h-6l-4-5h-5V22h4z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M18 14V9h12v5M24 22v9M18 25h12M10 22H5M43 22h-5M10 31H5M43 31h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>内燃机工作原理模拟器</h1>
+          <p>卡诺循环（Carnot Cycle）可视化演示</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="ghost-button" type="button">
+          <span class="button-icon">▱</span>
+          原理说明
+        </button>
+        <button class="ghost-button" type="button">
+          <span class="button-icon">⚙</span>
+          设置
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <aside class="left-rail">
+        <section class="panel nav-panel" aria-label="模块导航">
+          <button class="nav-item active" type="button"><span>◎</span>工作循环</button>
+          <button class="nav-item" type="button"><span>⬡</span>结构剖面</button>
+          <button class="nav-item" type="button"><span>⌁</span>P-V 图</button>
+          <button class="nav-item" type="button"><span>⌁</span>T-S 图</button>
+        </section>
+
+        <section class="panel cycle-panel">
+          <h2>循环过程（卡诺循环）</h2>
+          <ol class="cycle-list">
+            <li class="active"><strong>1 → 2</strong><span>等温膨胀 (T<sub>H</sub>)</span></li>
+            <li><strong>2 → 3</strong><span>绝热膨胀</span></li>
+            <li><strong>3 → 4</strong><span>等温压缩 (T<sub>L</sub>)</span></li>
+            <li><strong>4 → 1</strong><span>绝热压缩</span></li>
+          </ol>
+        </section>
+
+        <section class="panel controls-panel">
+          <h2>动画控制</h2>
+          <div class="transport">
+            <button class="icon-button" type="button" aria-label="上一阶段">|‹</button>
+            <button class="play-button" type="button" aria-label="播放暂停">Ⅱ</button>
+            <button class="icon-button" type="button" aria-label="下一阶段">›|</button>
+          </div>
+          <label class="speed-control">
+            <span>速度</span>
+            <input type="range" min="0.2" max="2" step="0.1" value="1">
+            <b>1.0x</b>
+          </label>
+        </section>
+      </aside>
+
+      <section class="engine-card panel">
+        <div class="engine-stage">
+          <div class="flow flow-in">进气 <span></span></div>
+          <div class="flow flow-out">排气 <span></span></div>
+          <div id="engine-viewport" class="engine-placeholder" aria-label="3D 内燃机剖面模型占位">
+            <div class="engine-visual">
+              <div class="head"></div>
+              <div class="valves">
+                <span></span><span></span>
+              </div>
+              <div class="spark"></div>
+              <div class="cylinder">
+                <div class="flame"></div>
+                <div class="piston"></div>
+                <div class="rod"></div>
+              </div>
+              <div class="crankcase">
+                <div class="flywheel"></div>
+                <div class="crank"></div>
+              </div>
+            </div>
+            <div class="label label-fire">燃烧</div>
+            <div class="label label-piston">活塞</div>
+            <div class="label label-rod">连杆</div>
+            <div class="label label-crank">曲轴</div>
+          </div>
+          <div class="orbit-hint" aria-hidden="true"></div>
+          <p class="stage-caption">3D 视角：拖拽旋转</p>
+        </div>
+      </section>
+
+      <section class="chart-column">
+        <article class="panel chart-card">
+          <h2>P-V 图（压力-体积图）</h2>
+          <svg class="chart-svg" viewBox="0 0 560 330" preserveAspectRatio="xMidYMid meet" role="img" aria-label="压力体积图">
+            <defs>
+              <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                <path d="M0,0 L9,3 L0,6 Z" fill="#f04455"/>
+              </marker>
+              <marker id="arrow-orange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                <path d="M0,0 L9,3 L0,6 Z" fill="#f59e0b"/>
+              </marker>
+              <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                <path d="M0,0 L9,3 L0,6 Z" fill="#2563eb"/>
+              </marker>
+              <linearGradient id="pv-fill" x1="0" x2="1" y1="0" y2="1">
+                <stop stop-color="#ffdee2" stop-opacity=".72"/>
+                <stop offset="1" stop-color="#dbeafe" stop-opacity=".45"/>
+              </linearGradient>
+            </defs>
+            <path class="axis" d="M58 252H490M58 252V42"/>
+            <text x="18" y="50" class="axis-label">P (Pa)</text>
+            <text x="450" y="284" class="axis-label">V (m³)</text>
+            <text x="20" y="74" class="tick">10⁶</text>
+            <text x="20" y="139" class="tick">10⁵</text>
+            <text x="20" y="205" class="tick">10⁴</text>
+            <text x="20" y="248" class="tick">10³</text>
+            <text x="92" y="282" class="tick">10⁻⁵</text>
+            <text x="210" y="282" class="tick">10⁻⁴</text>
+            <text x="320" y="282" class="tick">10⁻³</text>
+            <text x="438" y="282" class="tick">10⁻²</text>
+            <path class="grid-line" d="M58 70H490M58 136H490M58 202H490M108 252V260M226 252V260M338 252V260M452 252V260"/>
+            <path class="cycle-area" d="M128 74 C210 116 310 122 448 128 L448 228 C306 226 210 218 140 214 C128 172 126 116 128 74Z"/>
+            <path class="curve red" d="M128 74 C210 116 310 122 448 128" marker-end="url(#arrow-red)"/>
+            <path class="curve orange" d="M448 128 C446 164 448 194 448 228" marker-end="url(#arrow-orange)"/>
+            <path class="curve blue" d="M448 228 C310 226 210 218 140 214" marker-end="url(#arrow-blue)"/>
+            <path class="curve blue" d="M140 214 C126 170 126 112 128 74" marker-end="url(#arrow-blue)"/>
+            <text x="278" y="162" class="work">W<tspan baseline-shift="sub">net</tspan></text>
+            <text x="332" y="84" class="legend red-text">等温膨胀（T<tspan baseline-shift="sub">H</tspan>）</text>
+            <text x="422" y="168" class="legend orange-text">绝热膨胀</text>
+            <text x="252" y="236" class="legend blue-text">等温压缩（T<tspan baseline-shift="sub">L</tspan>）</text>
+            <text x="66" y="176" class="legend blue-text">绝热压缩</text>
+            <g class="points">
+              <circle class="point current" cx="128" cy="74" r="12"/><text x="124" y="80">1</text>
+              <circle class="point" cx="448" cy="128" r="12"/><text x="444" y="134">2</text>
+              <circle class="point" cx="448" cy="228" r="12"/><text x="444" y="234">3</text>
+              <circle class="point" cx="140" cy="214" r="12"/><text x="136" y="220">4</text>
+            </g>
+          </svg>
+        </article>
+
+        <article class="panel chart-card">
+          <h2>T-S 图（温度-熵图）</h2>
+          <svg class="chart-svg" viewBox="0 0 560 330" preserveAspectRatio="xMidYMid meet" role="img" aria-label="温度熵图">
+            <defs>
+              <marker id="ts-red" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                <path d="M0,0 L9,3 L0,6 Z" fill="#f04455"/>
+              </marker>
+              <marker id="ts-orange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                <path d="M0,0 L9,3 L0,6 Z" fill="#f59e0b"/>
+              </marker>
+              <marker id="ts-blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                <path d="M0,0 L9,3 L0,6 Z" fill="#2563eb"/>
+              </marker>
+            </defs>
+            <path class="axis" d="M58 252H490M58 252V42"/>
+            <text x="18" y="50" class="axis-label">T (K)</text>
+            <text x="450" y="284" class="axis-label">S (J/K)</text>
+            <text x="28" y="76" class="red-text">T<tspan baseline-shift="sub">H</tspan></text>
+            <text x="28" y="218" class="blue-text">T<tspan baseline-shift="sub">L</tspan></text>
+            <path class="cycle-area" d="M110 78H430V218H110Z"/>
+            <path class="curve red" d="M110 78H430" marker-end="url(#ts-red)"/>
+            <path class="curve orange" d="M430 78V218" marker-end="url(#ts-orange)"/>
+            <path class="curve blue" d="M430 218H110" marker-end="url(#ts-blue)"/>
+            <path class="curve blue" d="M110 218V78" marker-end="url(#ts-blue)"/>
+            <text x="226" y="66" class="legend red-text">等温吸热（T<tspan baseline-shift="sub">H</tspan>）</text>
+            <text x="440" y="154" class="legend orange-text">绝热膨胀</text>
+            <text x="218" y="244" class="legend blue-text">等温放热（T<tspan baseline-shift="sub">L</tspan>）</text>
+            <text x="70" y="160" class="legend blue-text">绝热<tspan x="70" dy="18">压缩</tspan></text>
+            <g class="points">
+              <circle class="point current" cx="110" cy="78" r="12"/><text x="106" y="84">1</text>
+              <circle class="point" cx="430" cy="78" r="12"/><text x="426" y="84">2</text>
+              <circle class="point" cx="430" cy="218" r="12"/><text x="426" y="224">3</text>
+              <circle class="point" cx="110" cy="218" r="12"/><text x="106" y="224">4</text>
+            </g>
+          </svg>
+        </article>
+      </section>
+
+      <aside class="right-rail">
+        <section class="panel status-panel">
+          <h2>实时状态</h2>
+          <div class="current-card">
+            <div>
+              <span>当前过程</span>
+              <strong>1 → 2</strong>
+              <p>等温膨胀（T<sub>H</sub>）</p>
+            </div>
+            <div class="progress-ring" style="--progress: 72%">
+              <span></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel params-panel" aria-label="实时参数">
+          <div class="param-row"><span>⏱ 气缸压力</span><strong>3.21 bar</strong></div>
+          <div class="param-row"><span>♨ 气缸温度</span><strong>712 K</strong></div>
+          <div class="param-row"><span>◴ 体积 V</span><strong>2.45 ×10⁻⁴ m³</strong></div>
+          <div class="param-row"><span>♨ 熵 S</span><strong>3.27 J/(K·kg)</strong></div>
+        </section>
+
+        <section class="panel lights-panel">
+          <h2>状态指示灯</h2>
+          <div class="lights-grid">
+            <div class="light active"><i></i><span>进气门</span></div>
+            <div class="light"><i></i><span>排气门</span></div>
+            <div class="light"><i></i><span>点火</span></div>
+            <div class="light"><i></i><span>燃烧</span></div>
+            <div class="light active"><i></i><span>做功</span></div>
+            <div class="light"><i></i><span>散热</span></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
