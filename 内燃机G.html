@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>内燃机工作原理模拟器</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #2f7cf6;
+      --deep: #17345f;
+      --line: #d9e4f2;
+      --muted: #6b7c99;
+      --soft: #f7fbff;
+      --red: #fb3147;
+      --orange: #f6a21a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--deep);
+      background:
+        radial-gradient(circle at 28% 18%, rgba(66, 133, 244, 0.08), transparent 34%),
+        linear-gradient(135deg, #f9fcff 0%, #eef6ff 54%, #f8fbff 100%);
+      font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      user-select: none;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1720px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 18px 0 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #1d6df6, #5aa2ff);
+      box-shadow: 0 18px 38px rgba(47, 124, 246, 0.24);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(24px, 2vw, 34px);
+      line-height: 1.15;
+      letter-spacing: 0;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 8px 0 0;
+      color: #617697;
+      font-size: 18px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .ghost-btn {
+      height: 66px;
+      min-width: 148px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #224c87;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 10px 26px rgba(30, 76, 132, 0.06);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .ghost-btn:hover,
+    .ghost-btn.active {
+      color: #0f61df;
+      background: rgba(239, 246, 255, 0.92);
+      border-color: #b7d3ff;
+      transform: translateY(-1px);
+    }
+
+    .quick-panel {
+      position: fixed;
+      top: 106px;
+      right: max(18px, calc((100vw - 1720px) / 2 + 18px));
+      z-index: 30;
+      width: min(380px, calc(100vw - 36px));
+      padding: 18px;
+      color: #213d67;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #cfe0f3;
+      border-radius: 16px;
+      box-shadow: 0 22px 56px rgba(26, 66, 113, 0.18);
+      backdrop-filter: blur(18px);
+    }
+
+    .quick-panel h2 {
+      margin: 0 0 10px;
+      color: #0f61df;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .quick-panel p {
+      margin: 8px 0;
+      color: #526987;
+      line-height: 1.65;
+    }
+
+    .quick-panel dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px 16px;
+      margin: 0;
+    }
+
+    .quick-panel dt {
+      color: #6b7c99;
+      font-weight: 600;
+    }
+
+    .quick-panel dd {
+      margin: 0;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 235px minmax(470px, 1.35fr) minmax(430px, 1.28fr) 330px;
+      gap: 22px;
+      align-items: stretch;
+      padding-top: 26px;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 18px 44px rgba(33, 69, 111, 0.08);
+      backdrop-filter: blur(18px);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .nav-panel {
+      padding: 16px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 16px;
+      color: #536b92;
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .nav-btn svg {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 auto;
+    }
+
+    .nav-btn.active {
+      color: #1169f4;
+      background: linear-gradient(90deg, #eff6ff, #f7fbff);
+      box-shadow: inset 4px 0 0 #3b82f6;
+      font-weight: 600;
+    }
+
+    .section {
+      padding: 22px 20px;
+    }
+
+    .section-title {
+      margin: 0 0 18px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #17345f;
+    }
+
+    .cycle-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .cycle-item {
+      display: grid;
+      grid-template-columns: 30px 28px 1fr;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 7px;
+      color: #4c6388;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      font-size: 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .badge {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      border-radius: 50%;
+      background: #69a2f9;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(47, 124, 246, 0.22);
+    }
+
+    .cycle-item .arrow {
+      color: #126cf4;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .cycle-item.active {
+      color: #0d60d8;
+      background: rgba(239, 246, 255, 0.82);
+      border-color: #c7dcff;
+      font-weight: 700;
+      transform: translateX(2px);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0 18px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      color: #496998;
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .play-btn {
+      width: 78px;
+      height: 78px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(145deg, #176df4, #559dff);
+      border: 10px solid #dceaff;
+      border-radius: 50%;
+      box-shadow: 0 18px 38px rgba(47, 124, 246, 0.28);
+      cursor: pointer;
+    }
+
+    .speed-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      color: #3c557d;
+      font-size: 15px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .engine-panel {
+      position: relative;
+      min-height: 800px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 26px;
+    }
+
+    .engine-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 730px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(248, 252, 255, 0.4), rgba(242, 248, 255, 0.88));
+    }
+
+    .engine-video {
+      width: min(92%, 560px);
+      max-height: 650px;
+      object-fit: contain;
+      filter: drop-shadow(0 22px 30px rgba(15, 37, 68, 0.18));
+      mix-blend-mode: multiply;
+      transition: transform 0.1s linear, filter 0.2s ease;
+    }
+
+    .flow-label {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #126cf4;
+      opacity: 0.25;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .flow-label::after {
+      content: "";
+      width: 54px;
+      height: 4px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 18px 0 0 -6px currentColor;
+    }
+
+    .flow-label.active {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .flow-label.active::after {
+      animation: flowPulse 0.72s linear infinite;
+    }
+
+    .flow-label.intake {
+      left: 26px;
+      top: 196px;
+    }
+
+    .flow-label.exhaust {
+      right: 26px;
+      top: 196px;
+      color: #fb3147;
+      flex-direction: row-reverse;
+    }
+
+    .engine-note {
+      position: absolute;
+      right: 52px;
+      color: #5c6f90;
+      font-size: 18px;
+      opacity: 0.72;
+      transition: color 0.18s ease, opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .engine-note::before {
+      content: "";
+      position: absolute;
+      right: 74px;
+      top: 50%;
+      width: 92px;
+      border-top: 1px solid rgba(92, 111, 144, 0.42);
+    }
+
+    .burn {
+      top: 330px;
+      color: #f28a10;
+    }
+
+    .engine-note.active {
+      opacity: 1;
+      color: #0f61df;
+      transform: translateX(-4px);
+    }
+
+    .engine-note.burn.active {
+      color: #f28a10;
+      text-shadow: 0 0 18px rgba(246, 162, 26, 0.45);
+    }
+
+    .spark {
+      position: absolute;
+      top: 318px;
+      left: 50%;
+      width: 90px;
+      height: 90px;
+      pointer-events: none;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0;
+      background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.96) 0 8%, rgba(255, 207, 73, 0.86) 10% 22%, rgba(251, 49, 71, 0.2) 45%, transparent 70%);
+      filter: blur(0.2px);
+    }
+
+    .spark.active {
+      animation: sparkPulse 0.56s ease-out infinite;
+    }
+
+    .piston {
+      top: 425px;
+    }
+
+    .rod {
+      top: 545px;
+    }
+
+    .shaft {
+      top: 654px;
+    }
+
+    .rotate-hint {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      width: 440px;
+      transform: translateX(-50%);
+      color: #617697;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .rotate-hint::before,
+    .rotate-hint::after {
+      content: "";
+      position: absolute;
+      top: -34px;
+      width: 146px;
+      height: 54px;
+      border-bottom: 3px solid rgba(47, 124, 246, 0.46);
+      border-radius: 50%;
+    }
+
+    .rotate-hint::before {
+      left: -18px;
+      transform: rotate(13deg);
+    }
+
+    .rotate-hint::after {
+      right: -18px;
+      transform: rotate(-13deg);
+    }
+
+    .chart-panel {
+      min-height: 385px;
+      padding: 22px 22px 16px;
+    }
+
+    .chart-title {
+      margin: 0 0 10px;
+      color: #17345f;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .chart-wrap {
+      height: 310px;
+    }
+
+    .chart-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-path {
+      opacity: 0.36;
+      transition: opacity 0.18s ease, stroke-width 0.18s ease, filter 0.18s ease;
+    }
+
+    .chart-path.active {
+      opacity: 1;
+      stroke-width: 4;
+      filter: drop-shadow(0 0 6px rgba(47, 124, 246, 0.3));
+    }
+
+    .status-panel {
+      padding: 22px 16px;
+    }
+
+    .status-title {
+      margin: 0 0 18px;
+      color: #076bf5;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .process-box {
+      display: grid;
+      grid-template-columns: 1fr 86px;
+      gap: 12px;
+      align-items: center;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .small-label {
+      margin: 0 0 14px;
+      color: #7d8ba5;
+      font-weight: 600;
+    }
+
+    .process-main {
+      display: flex;
+      gap: 16px;
+      align-items: baseline;
+      margin-bottom: 8px;
+      color: #142f5b;
+      font-size: 34px;
+      font-weight: 700;
+    }
+
+    .process-name {
+      color: #263f67;
+      font-size: 16px;
+    }
+
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+
+    .metric-list {
+      margin-top: 22px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.48);
+    }
+
+    .metric {
+      display: grid;
+      grid-template-columns: 26px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 59px;
+      border-bottom: 1px solid var(--line);
+      color: #526987;
+      font-size: 17px;
+    }
+
+    .metric:last-child {
+      border-bottom: 0;
+    }
+
+    .metric svg {
+      color: #146cf4;
+    }
+
+    .metric strong {
+      color: #17345f;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .lights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .light {
+      min-height: 92px;
+      display: grid;
+      place-items: center;
+      gap: 6px;
+      padding: 12px 6px;
+      color: #344c74;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.54);
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .light:hover {
+      transform: translateY(-1px);
+      border-color: #b7d3ff;
+    }
+
+    .dot {
+      width: 33px;
+      height: 33px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #edf3fa;
+    }
+
+    .dot::after {
+      content: "";
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #7b8ca5;
+    }
+
+    .light.active .dot {
+      background: #d9e9ff;
+    }
+
+    .light.active .dot::after {
+      background: #2f7cf6;
+      box-shadow: 0 0 16px rgba(47, 124, 246, 0.75);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes flowPulse {
+      0% { box-shadow: 6px 0 0 -6px currentColor; opacity: 0.55; }
+      50% { box-shadow: 28px 0 0 -7px currentColor; opacity: 1; }
+      100% { box-shadow: 54px 0 0 -8px currentColor; opacity: 0.55; }
+    }
+
+    @keyframes sparkPulse {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.25); }
+      18% { opacity: 1; transform: translate(-50%, -50%) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.55); }
+    }
+
+    @media (max-width: 1380px) {
+      .layout {
+        grid-template-columns: 220px minmax(430px, 1fr) minmax(410px, 1fr);
+      }
+
+      .right-stack {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .page {
+        width: min(100% - 22px, 720px);
+      }
+
+      .topbar,
+      .brand,
+      .top-actions {
+        align-items: flex-start;
+      }
+
+      .topbar,
+      .layout,
+      .right-stack {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .top-actions {
+        width: 100%;
+      }
+
+      .ghost-btn {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .engine-panel {
+        min-height: 620px;
+      }
+
+      .engine-stage {
+        min-height: 560px;
+      }
+
+      .engine-video {
+        width: 96%;
+      }
+
+      .flow-label,
+      .engine-note,
+      .rotate-hint {
+        font-size: 15px;
+      }
+
+      .engine-note::before {
+        width: 46px;
+        right: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+            <path d="M16 7h16v7h5a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4h-5v3H16v-3h-5a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4h5V7Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+            <path d="M18 18h12l-7 7h8L18 37l4-9h-7l3-10Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+            <path d="M3 22h6M39 22h6M3 31h6M39 31h6" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1>内燃机工作原理模拟器</h1>
+          <p>四冲程循环（Four-Stroke Cycle）可视化演示</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="ghost-btn" id="principleBtn" type="button" title="原理说明" onclick="toggleQuickPanel('principle')">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22V5.5Z" stroke="currentColor" stroke-width="2"/><path d="M4 5.5A3.5 3.5 0 0 1 7.5 9H20" stroke="currentColor" stroke-width="2"/></svg>
+          原理说明
+        </button>
+        <button class="ghost-btn" id="settingsBtn" type="button" title="设置" onclick="toggleQuickPanel('settings')">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.37a1.7 1.7 0 0 0-1 .28 1.7 1.7 0 0 0-.82 1.46V21a2 2 0 0 1-4 0v-.09a1.7 1.7 0 0 0-.82-1.46 1.7 1.7 0 0 0-1-.28 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3.03 15 1.7 1.7 0 0 0 1.57 14H1.5a2 2 0 0 1 0-4h.09a1.7 1.7 0 0 0 1.46-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06A2 2 0 1 1 5.48 4.2l.06.06A1.7 1.7 0 0 0 7.42 4.6 1.7 1.7 0 0 0 8.44 3.1V3a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 .82 1.46 1.7 1.7 0 0 0 1 .28 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.31 9a1.7 1.7 0 0 0 1.46 1H21a2 2 0 0 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z" stroke="currentColor" stroke-width="1.8"/></svg>
+          设置
+        </button>
+      </div>
+    </header>
+
+    <div class="quick-panel hidden" id="quickPanel" aria-live="polite"></div>
+
+    <section class="layout">
+      <aside class="stack">
+        <nav class="panel nav-panel" id="navGroup" aria-label="页面视图">
+          <button class="nav-btn active" type="button" onclick="switchTab(0)">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6.8v8.4L12 19l7-3.8V6.8L12 3Z" stroke="currentColor" stroke-width="1.8"/><path d="M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z" stroke="currentColor" stroke-width="1.8"/><path d="M12 6.5v2M12 14.8v2M7.2 9.2l1.7 1M15.1 13.8l1.7 1M16.8 9.2l-1.7 1M8.9 13.8l-1.7 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            工作循环
+          </button>
+          <button class="nav-btn" type="button" onclick="switchTab(1)">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6.8v8.4L12 19l7-3.8V6.8L12 3Z" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8.5 10l7-4M8.5 14l7 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            结构剖面
+          </button>
+          <button class="nav-btn" type="button" onclick="switchTab(2)">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m7 16 3-9 3 7 3-4 3 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            P-V 图
+          </button>
+          <button class="nav-btn" type="button" onclick="switchTab(3)">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m7 17 2-8 4 8 2-10 3 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            T-S 图
+          </button>
+        </nav>
+
+        <div class="panel section">
+          <h2 class="section-title">循环过程（四冲程）</h2>
+          <div class="cycle-list" id="cycleList">
+            <button class="cycle-item active" id="step0" type="button" onclick="jumpToPhase(0)"><span class="badge">1</span><span class="arrow">→</span><span>2&nbsp;&nbsp;进气冲程</span></button>
+            <button class="cycle-item" id="step1" type="button" onclick="jumpToPhase(1)"><span class="badge">2</span><span class="arrow">→</span><span>3&nbsp;&nbsp;压缩冲程</span></button>
+            <button class="cycle-item" id="step2" type="button" onclick="jumpToPhase(2)"><span class="badge">3</span><span class="arrow">→</span><span>4&nbsp;&nbsp;做功冲程</span></button>
+            <button class="cycle-item" id="step3" type="button" onclick="jumpToPhase(3)"><span class="badge">4</span><span class="arrow">→</span><span>1&nbsp;&nbsp;排气冲程</span></button>
+          </div>
+        </div>
+
+        <div class="panel section">
+          <h2 class="section-title">动画控制</h2>
+          <div class="controls">
+            <button class="play-btn" id="playBtn" type="button" onclick="togglePlay()" title="播放/暂停">
+              <svg id="pauseIcon" width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M9 7v10M15 7v10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+              <svg id="playIcon" class="hidden" width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M8 5v14l11-7L8 5Z" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <div class="speed-row">
+            <span>速度</span>
+            <input id="speedSlider" type="range" min="0.5" max="4" step="0.5" value="1" oninput="changeSpeed(this.value)" />
+            <span id="speedLabel">1.0x</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="panel engine-panel">
+        <div class="engine-stage">
+          <video id="engineVideo" class="engine-video" autoplay loop muted playsinline>
+            <source src="./内燃机运行.mp4" type="video/mp4" />
+          </video>
+          <div class="spark" id="spark" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <section class="stack">
+        <div class="panel chart-panel">
+          <h2 class="chart-title">P-V 图（压力-体积图）</h2>
+          <div class="chart-wrap">
+            <svg viewBox="0 0 520 310" role="img" aria-label="P-V 图">
+              <defs>
+                <linearGradient id="workFill" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0" stop-color="#fb3147" stop-opacity="0.12" />
+                  <stop offset="1" stop-color="#2f7cf6" stop-opacity="0.08" />
+                </linearGradient>
+                <marker id="arrowRed" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#fb3147" /></marker>
+                <marker id="arrowBlue" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#2f7cf6" /></marker>
+                <marker id="arrowOrange" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#f6a21a" /></marker>
+              </defs>
+              <path d="M128 44 C218 70 302 88 420 98 L420 238 C318 230 222 222 128 210 Z" fill="url(#workFill)" />
+              <path d="M76 250 V34 M76 250 H486" stroke="#c9d8e8" stroke-width="2" />
+              <path id="pvPath0" class="chart-path" d="M128 44 C218 70 302 88 420 98" fill="none" stroke="#fb3147" stroke-width="3" marker-end="url(#arrowRed)" />
+              <path id="pvPath1" class="chart-path" d="M420 98 C426 142 426 196 420 238" fill="none" stroke="#f6a21a" stroke-width="3" marker-end="url(#arrowOrange)" />
+              <path id="pvPath2" class="chart-path" d="M420 238 C318 230 222 222 128 210" fill="none" stroke="#2f7cf6" stroke-width="3" marker-end="url(#arrowBlue)" />
+              <path id="pvPath3" class="chart-path" d="M128 210 C126 164 126 94 128 44" fill="none" stroke="#2f7cf6" stroke-width="3" marker-end="url(#arrowBlue)" />
+              <path d="M128 44 C140 108 178 174 420 238" fill="none" stroke="#f3bf50" stroke-width="1.8" opacity="0.65" />
+              <g fill="#17345f" font-size="17" font-weight="500">
+                <text x="40" y="25">P (Pa)</text>
+                <text x="464" y="278">V (m³)</text>
+                <text x="32" y="60">10<tspan dy="-7" font-size="12">6</tspan></text>
+                <text x="32" y="132">10<tspan dy="-7" font-size="12">5</tspan></text>
+                <text x="32" y="205">10<tspan dy="-7" font-size="12">4</tspan></text>
+                <text x="32" y="256">10<tspan dy="-7" font-size="12">3</tspan></text>
+                <text x="118" y="278">10<tspan dy="-7" font-size="12">-5</tspan></text>
+                <text x="224" y="278">10<tspan dy="-7" font-size="12">-4</tspan></text>
+                <text x="330" y="278">10<tspan dy="-7" font-size="12">-3</tspan></text>
+                <text x="430" y="278">10<tspan dy="-7" font-size="12">-2</tspan></text>
+                <text x="260" y="158" fill="#324d73" font-size="22">W<tspan dy="7" font-size="14">net</tspan></text>
+              </g>
+              <g font-size="16" font-weight="700">
+                <text x="268" y="57" fill="#fb3147">等温膨胀（T<tspan dy="5" font-size="12">H</tspan><tspan dy="-5">）</tspan></text>
+                <text x="430" y="162" fill="#f6a21a">绝热膨胀</text>
+                <text x="230" y="247" fill="#2f7cf6">等温压缩（T<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">）</tspan></text>
+                <text x="84" y="150" fill="#2f7cf6">绝热压缩</text>
+              </g>
+              <g id="pvPoints"></g>
+              <circle id="pvDot" cx="128" cy="44" r="8" fill="#2f7cf6" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="panel chart-panel">
+          <h2 class="chart-title">T-S 图（温度-熵图）</h2>
+          <div class="chart-wrap">
+            <svg viewBox="0 0 520 310" role="img" aria-label="T-S 图">
+              <path d="M94 256 V40 M94 256 H484" stroke="#c9d8e8" stroke-width="2" />
+              <path d="M150 76 H420 V222 H150 Z" fill="url(#workFill)" />
+              <path id="tsPath0" class="chart-path" d="M150 76 H420" fill="none" stroke="#fb3147" stroke-width="3" marker-end="url(#arrowRed)" />
+              <path id="tsPath1" class="chart-path" d="M420 76 V222" fill="none" stroke="#f6a21a" stroke-width="3" marker-end="url(#arrowOrange)" />
+              <path id="tsPath2" class="chart-path" d="M420 222 H150" fill="none" stroke="#2f7cf6" stroke-width="3" marker-end="url(#arrowBlue)" />
+              <path id="tsPath3" class="chart-path" d="M150 222 V76" fill="none" stroke="#2f7cf6" stroke-width="3" marker-end="url(#arrowBlue)" />
+              <g fill="#17345f" font-size="17" font-weight="500">
+                <text x="58" y="35">T (K)</text>
+                <text x="448" y="282">S (J/K)</text>
+                <text x="62" y="84" fill="#fb3147">T<tspan dy="5" font-size="12">H</tspan></text>
+                <text x="62" y="230" fill="#2f7cf6">T<tspan dy="5" font-size="12">L</tspan></text>
+              </g>
+              <g font-size="16" font-weight="700">
+                <text x="260" y="58" fill="#fb3147">等温吸热（T<tspan dy="5" font-size="12">H</tspan><tspan dy="-5">）</tspan></text>
+                <text x="430" y="154" fill="#f6a21a">绝热膨胀</text>
+                <text x="255" y="248" fill="#2f7cf6">等温放热（T<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">）</tspan></text>
+                <text x="106" y="150" fill="#2f7cf6">绝热<tspan x="106" dy="20">压缩</tspan></text>
+              </g>
+              <g id="tsPoints"></g>
+              <circle id="tsDot" cx="150" cy="76" r="8" fill="#2f7cf6" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <aside class="stack right-stack">
+        <div class="panel status-panel">
+          <h2 class="status-title">实时状态</h2>
+          <div class="process-box">
+            <div>
+              <p class="small-label">当前过程</p>
+              <div class="process-main"><span id="processFrom">1</span><span>→</span><span id="processTo">2</span></div>
+              <div class="process-name" id="strokeName">进气冲程</div>
+            </div>
+            <svg class="progress-ring" width="84" height="84" viewBox="0 0 84 84">
+              <circle cx="42" cy="42" r="32" stroke="#edf3fb" stroke-width="10" fill="none" />
+              <circle id="progressCircle" cx="42" cy="42" r="32" stroke="#2f7cf6" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="0 201" />
+            </svg>
+          </div>
+          <div class="metric-list">
+            <div class="metric"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3v4M8 5l2 3M16 5l-2 3M5 11a7 7 0 1 0 14 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m12 12 3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>气缸压力</span><strong id="valPressure">3.21 bar</strong></div>
+            <div class="metric"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M14 14.76V5a2 2 0 1 0-4 0v9.76a4 4 0 1 0 4 0Z" stroke="currentColor" stroke-width="2"/><path d="M12 8v7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>气缸温度</span><strong id="valTemp">712 K</strong></div>
+            <div class="metric"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M7 20a8 8 0 1 1 10 0M12 4v4M4 12H2M22 12h-2M6.3 6.3 4.9 4.9M19.1 4.9l-1.4 1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m12 12 4-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>体积 V</span><strong id="valVol">2.45 ×10<sup>-4</sup> m³</strong></div>
+            <div class="metric"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3v3M12 18v3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M3 12h3M18 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 12a4 4 0 1 0 8 0" stroke="currentColor" stroke-width="2"/></svg><span>熵 S</span><strong id="valEntropy">3.27 J/(K·kg)</strong></div>
+          </div>
+        </div>
+
+        <div class="panel status-panel">
+          <h2 class="status-title">状态指示灯</h2>
+          <div class="lights-grid">
+            <button class="light active" id="light-intake" type="button" onclick="jumpToLight('intake')"><span class="dot"></span><span>进气门</span></button>
+            <button class="light" id="light-exhaust" type="button" onclick="jumpToLight('exhaust')"><span class="dot"></span><span>排气门</span></button>
+            <button class="light" id="light-ignite" type="button" onclick="jumpToLight('ignite')"><span class="dot"></span><span>点火</span></button>
+            <button class="light" id="light-burn" type="button" onclick="jumpToLight('burn')"><span class="dot"></span><span>燃烧</span></button>
+            <button class="light" id="light-work" type="button" onclick="jumpToLight('work')"><span class="dot"></span><span>做功</span></button>
+            <button class="light" id="light-cool" type="button" onclick="jumpToLight('cool')"><span class="dot"></span><span>散热</span></button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const STROKE_DURATION = 2500;
+    const TOTAL_DURATION = STROKE_DURATION * 4;
+    const ringLength = 2 * Math.PI * 32;
+    let currentTime = 0;
+    let isPlaying = true;
+    let timeScale = 1;
+    let lastTimestamp = null;
+    let activePanel = null;
+
+    const video = document.getElementById("engineVideo");
+    const quickPanel = document.getElementById("quickPanel");
+    const phaseToLight = {
+      intake: 0,
+      exhaust: 3,
+      ignite: 2,
+      burn: 2,
+      work: 2,
+      cool: 3
+    };
+
+    const cycleConfigs = [
+      {
+        id: "intake",
+        from: 1,
+        to: 2,
+        name: "进气冲程",
+        hint: "进气冲程：活塞下行",
+        detail: "进气门开启，活塞由上止点向下止点运动，混合气进入气缸。",
+        color: "#fb3147",
+        lights: ["intake"],
+        notes: ["piston"],
+        pv: [[128, 44], [218, 70], [302, 88], [420, 98]],
+        ts: [[150, 76], [240, 76], [330, 76], [420, 76]],
+        pressure: [0.92, 0.98],
+        temp: [302, 316],
+        volume: [0.78, 2.45],
+        entropy: [2.12, 2.34],
+        angle: [0, 180]
+      },
+      {
+        id: "compression",
+        from: 2,
+        to: 3,
+        name: "压缩冲程",
+        hint: "压缩冲程：活塞上行",
+        detail: "进排气门关闭，活塞上行压缩混合气，气缸压力和温度快速升高。",
+        color: "#f6a21a",
+        lights: [],
+        notes: ["piston", "rod"],
+        pv: [[420, 98], [426, 142], [426, 196], [420, 238]],
+        ts: [[420, 76], [420, 125], [420, 174], [420, 222]],
+        pressure: [0.98, 8.4],
+        temp: [316, 690],
+        volume: [2.45, 0.78],
+        entropy: [2.34, 2.42],
+        angle: [180, 360]
+      },
+      {
+        id: "power",
+        from: 3,
+        to: 4,
+        name: "做功冲程",
+        hint: "做功冲程：点火燃烧",
+        detail: "火花塞点火后燃气膨胀，推动活塞下行并通过连杆带动曲轴输出功。",
+        color: "#2f7cf6",
+        lights: ["ignite", "burn", "work"],
+        notes: ["burn", "piston", "rod", "shaft"],
+        pv: [[420, 238], [318, 230], [222, 222], [128, 210]],
+        ts: [[420, 222], [330, 222], [240, 222], [150, 222]],
+        pressure: [8.4, 2.35],
+        temp: [1850, 930],
+        volume: [0.78, 2.45],
+        entropy: [2.42, 3.14],
+        angle: [360, 540]
+      },
+      {
+        id: "exhaust",
+        from: 4,
+        to: 1,
+        name: "排气冲程",
+        hint: "排气冲程：废气排出",
+        detail: "排气门开启，活塞上行，将燃烧后的废气推出气缸，准备进入下一循环。",
+        color: "#2f7cf6",
+        lights: ["exhaust", "cool"],
+        notes: ["shaft"],
+        pv: [[128, 210], [126, 164], [126, 94], [128, 44]],
+        ts: [[150, 222], [150, 174], [150, 125], [150, 76]],
+        pressure: [2.35, 1.04],
+        temp: [930, 410],
+        volume: [2.45, 0.78],
+        entropy: [3.14, 2.12],
+        angle: [540, 720]
+      }
+    ];
+
+    function drawPointLabels() {
+      const pv = document.getElementById("pvPoints");
+      const ts = document.getElementById("tsPoints");
+      const pvPoints = [[128, 44], [420, 98], [420, 238], [128, 210]];
+      const tsPoints = [[150, 76], [420, 76], [420, 222], [150, 222]];
+      const pvColors = ["#7a2cf6", "#fb3147", "#2f7cf6", "#2f7cf6"];
+      const tsColors = ["#fb3147", "#fb3147", "#2f7cf6", "#2f7cf6"];
+      pv.innerHTML = pvPoints.map((point, index) => numberedPoint(point, index + 1, pvColors[index])).join("");
+      ts.innerHTML = tsPoints.map((point, index) => numberedPoint(point, index + 1, tsColors[index])).join("");
+    }
+
+    function numberedPoint(point, number, color) {
+      return `<g><circle cx="${point[0]}" cy="${point[1]}" r="12" fill="#fff" stroke="${color}" stroke-width="3"/><text x="${point[0]}" y="${point[1] + 6}" text-anchor="middle" fill="${color}" font-size="18" font-weight="700">${number}</text></g>`;
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function pointOnCurve(points, t) {
+      const [p0, p1, p2, p3] = points;
+      const u = 1 - t;
+      return [
+        u ** 3 * p0[0] + 3 * u ** 2 * t * p1[0] + 3 * u * t ** 2 * p2[0] + t ** 3 * p3[0],
+        u ** 3 * p0[1] + 3 * u ** 2 * t * p1[1] + 3 * u * t ** 2 * p2[1] + t ** 3 * p3[1]
+      ];
+    }
+
+    function easeInOut(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function animationLoop(timestamp) {
+      if (lastTimestamp === null) lastTimestamp = timestamp;
+      const dt = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+      if (isPlaying) {
+        currentTime = (currentTime + dt * timeScale) % TOTAL_DURATION;
+        updateUI();
+      }
+      requestAnimationFrame(animationLoop);
+    }
+
+    function updateUI() {
+      const index = Math.floor(currentTime / STROKE_DURATION) % 4;
+      const progress = (currentTime % STROKE_DURATION) / STROKE_DURATION;
+      const smooth = easeInOut(progress);
+      const totalProgress = currentTime / TOTAL_DURATION;
+      const cfg = cycleConfigs[index];
+
+      document.body.dataset.phase = cfg.id;
+      document.getElementById("progressCircle").setAttribute("stroke-dasharray", `${ringLength * totalProgress} ${ringLength}`);
+      document.getElementById("processFrom").textContent = cfg.from;
+      document.getElementById("processTo").textContent = cfg.to;
+      document.getElementById("strokeName").textContent = cfg.name;
+      cycleConfigs.forEach((item, i) => {
+        const el = document.getElementById(`step${i}`);
+        el.classList.toggle("active", i === index);
+        el.querySelector(".badge").style.background = i === index ? item.color : "#69a2f9";
+      });
+
+      document.querySelectorAll(".chart-path").forEach((path) => path.classList.remove("active"));
+      document.getElementById(`pvPath${index}`).classList.add("active");
+      document.getElementById(`tsPath${index}`).classList.add("active");
+
+      const pressure = lerp(cfg.pressure[0], cfg.pressure[1], smooth);
+      const temp = lerp(cfg.temp[0], cfg.temp[1], smooth);
+      const volume = lerp(cfg.volume[0], cfg.volume[1], smooth);
+      const entropy = lerp(cfg.entropy[0], cfg.entropy[1], smooth);
+      const angle = lerp(cfg.angle[0], cfg.angle[1], progress);
+
+      document.getElementById("valPressure").textContent = `${pressure.toFixed(2)} bar`;
+      document.getElementById("valTemp").textContent = `${Math.round(temp)} K`;
+      document.getElementById("valVol").innerHTML = `${volume.toFixed(2)} ×10<sup>-4</sup> m³`;
+      document.getElementById("valEntropy").textContent = `${entropy.toFixed(2)} J/(K·kg)`;
+
+      updateDots(cfg, smooth);
+      updateEngine(cfg, progress, angle);
+      updateLights(cfg.lights);
+      refreshQuickPanel();
+    }
+
+    function updateDots(cfg, progress) {
+      const pvPoint = pointOnCurve(cfg.pv, progress);
+      const tsPoint = pointOnCurve(cfg.ts, progress);
+      const pvDot = document.getElementById("pvDot");
+      const tsDot = document.getElementById("tsDot");
+
+      pvDot.setAttribute("cx", pvPoint[0]);
+      pvDot.setAttribute("cy", pvPoint[1]);
+      pvDot.setAttribute("fill", cfg.color);
+      tsDot.setAttribute("cx", tsPoint[0]);
+      tsDot.setAttribute("cy", tsPoint[1]);
+      tsDot.setAttribute("fill", cfg.color);
+    }
+
+    function updateEngine(cfg, progress, angle) {
+      const strokeOffset = cfg.id === "intake" || cfg.id === "power" ? progress : 1 - progress;
+      const shake = cfg.id === "power" ? Math.sin(progress * Math.PI * 18) * 2.5 : 0;
+      document.querySelector(".engine-video").style.transform = `translateY(${strokeOffset * 10 + shake}px) scale(${cfg.id === "power" ? 1.012 : 1})`;
+      document.getElementById("spark")?.classList.toggle("active", cfg.id === "power" && progress < 0.72);
+    }
+
+    function updateLights(active) {
+      ["intake", "exhaust", "ignite", "burn", "work", "cool"].forEach((name) => {
+        document.getElementById(`light-${name}`).classList.toggle("active", active.includes(name));
+      });
+    }
+
+    function jumpToPhase(index, progress = 0.04) {
+      currentTime = index * STROKE_DURATION + progress * STROKE_DURATION;
+      syncVideoPosition();
+      updateUI();
+    }
+
+    function jumpToLight(light) {
+      jumpToPhase(phaseToLight[light] ?? 0, light === "ignite" ? 0.08 : 0.18);
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      document.getElementById("playIcon").classList.toggle("hidden", isPlaying);
+      document.getElementById("pauseIcon").classList.toggle("hidden", !isPlaying);
+      if (video) {
+        video.playbackRate = timeScale;
+        isPlaying ? video.play().catch(() => {}) : video.pause();
+      }
+    }
+
+    function changeSpeed(val) {
+      timeScale = Number.parseFloat(val);
+      document.getElementById("speedLabel").textContent = `${timeScale.toFixed(1)}x`;
+      if (video) video.playbackRate = timeScale;
+      refreshQuickPanel();
+    }
+
+    function syncVideoPosition() {
+      if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+      video.currentTime = (currentTime / TOTAL_DURATION) * video.duration;
+    }
+
+    function switchTab(activeIndex) {
+      Array.from(document.querySelectorAll(".nav-btn")).forEach((button, index) => {
+        button.classList.toggle("active", index === activeIndex);
+      });
+
+      const targets = [
+        document.getElementById("cycleList"),
+        document.querySelector(".engine-panel"),
+        document.querySelectorAll(".chart-panel")[0],
+        document.querySelectorAll(".chart-panel")[1]
+      ];
+      targets[activeIndex]?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    }
+
+    function toggleQuickPanel(type) {
+      activePanel = activePanel === type ? null : type;
+      document.getElementById("principleBtn").classList.toggle("active", activePanel === "principle");
+      document.getElementById("settingsBtn").classList.toggle("active", activePanel === "settings");
+      quickPanel.classList.toggle("hidden", activePanel === null);
+      refreshQuickPanel();
+    }
+
+    function refreshQuickPanel() {
+      if (!activePanel) return;
+      const index = Math.floor(currentTime / STROKE_DURATION) % 4;
+      const progress = (currentTime % STROKE_DURATION) / STROKE_DURATION;
+      const cfg = cycleConfigs[index];
+
+      if (activePanel === "principle") {
+        quickPanel.innerHTML = `
+          <h2>${cfg.name}</h2>
+          <p>${cfg.detail}</p>
+          <p>当前阶段：${cfg.from} → ${cfg.to}，阶段进度 ${Math.round(progress * 100)}%。</p>
+        `;
+      } else {
+        quickPanel.innerHTML = `
+          <h2>模拟参数</h2>
+          <dl>
+            <dt>循环周期</dt><dd>10.0 s</dd>
+            <dt>阶段时长</dt><dd>2.5 s</dd>
+            <dt>播放速度</dt><dd>${timeScale.toFixed(1)}x</dd>
+            <dt>曲轴角度</dt><dd>${Math.round(lerp(cfg.angle[0], cfg.angle[1], progress))}°</dd>
+          </dl>
+        `;
+      }
+    }
+
+    drawPointLabels();
+    changeSpeed(document.getElementById("speedSlider").value);
+    updateUI();
+    requestAnimationFrame(animationLoop);
+  </script>
+</body>
+</html>
