@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0D2821">
+  <meta name="color-scheme" content="dark">
+  <title>一封生日问候</title>
+  <style>
+    /*
+      墨绿铜金·静默家书
+      单文件成品：无图片、无 SVG、无外部字体或外部资源。
+    */
+    :root {
+      --forest: #16352C;
+      --forest-deep: #0D2821;
+      --forest-soft: #24483C;
+      --paper: #F3E9D6;
+      --paper-warm: #E6D6B9;
+      --paper-shadow: #CFBB95;
+      --ink: #26362F;
+      --copper: #AD7D47;
+      --copper-light: #D5B47C;
+      --seal: #80552F;
+      --cream: #F8F0DF;
+      --muted: #B9AA8F;
+      --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+      --latin: Georgia, "Times New Roman", serif;
+      --ease: cubic-bezier(.22, .78, .18, 1);
+      --flip-duration: .72s;
+      --seal-duration: .24s;
+      --flap-duration: .58s;
+      --sheet-duration: .72s;
+      --view-duration: .32s;
+      --page-duration: .28s;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-width: 100%;
+      min-height: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+    body {
+      color: var(--cream);
+      background: var(--forest-deep);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    button { font: inherit; }
+    button, [role="button"] { touch-action: manipulation; }
+    button[hidden], [hidden] { display: none !important; }
+
+    .experience {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      min-height: 100svh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(213, 180, 124, .09) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 82% 77%, rgba(248, 240, 223, .045) 0 1px, transparent 1.6px),
+        linear-gradient(148deg, var(--forest-soft), var(--forest) 42%, var(--forest-deep));
+    }
+    .experience::before,
+    .experience::after {
+      content: "";
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .experience::before {
+      inset: 10px;
+      border: 1px solid rgba(213, 180, 124, .38);
+    }
+    .experience::after {
+      inset: 15px;
+      border: 1px solid rgba(213, 180, 124, .14);
+    }
+    .ambient-grain {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: .22;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(103deg, transparent 0 8px, rgba(255,255,255,.018) 9px 10px),
+        repeating-linear-gradient(7deg, transparent 0 13px, rgba(0,0,0,.022) 14px 15px);
+    }
+    .outer-corners,
+    .paper-corners,
+    .envelope-corners {
+      position: absolute;
+      pointer-events: none;
+      background:
+        linear-gradient(var(--copper-light), var(--copper-light)) 0 0 / 18px 1px no-repeat,
+        linear-gradient(var(--copper-light), var(--copper-light)) 0 0 / 1px 18px no-repeat,
+        linear-gradient(var(--copper-light), var(--copper-light)) 100% 0 / 18px 1px no-repeat,
+        linear-gradient(var(--copper-light), var(--copper-light)) 100% 0 / 1px 18px no-repeat,
+        linear-gradient(var(--copper-light), var(--copper-light)) 0 100% / 18px 1px no-repeat,
+        linear-gradient(var(--copper-light), var(--copper-light)) 0 100% / 1px 18px no-repeat,
+        linear-gradient(var(--copper-light), var(--copper-light)) 100% 100% / 18px 1px no-repeat,
+        linear-gradient(var(--copper-light), var(--copper-light)) 100% 100% / 1px 18px no-repeat;
+    }
+    .outer-corners { inset: 19px; z-index: 31; opacity: .65; }
+
+    /* 信封场景 */
+    .envelope-view {
+      position: relative;
+      width: min(100%, 520px);
+      min-width: 0;
+      min-height: 100svh;
+      min-height: 100dvh;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        clamp(18px, 6vw, 32px)
+        max(20px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      transition:
+        opacity var(--view-duration) ease,
+        transform var(--view-duration) var(--ease),
+        visibility 0s linear 0s;
+    }
+    .experience[data-view="reader"] .envelope-view,
+    .experience[data-view="resetting"] .envelope-view {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition-delay: 0s, 0s, var(--view-duration);
+      pointer-events: none;
+    }
+    .masthead {
+      position: relative;
+      z-index: 2;
+      flex: none;
+      text-align: center;
+    }
+    .date-line {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      color: var(--copper-light);
+      font-family: var(--latin);
+      font-size: 11px;
+      letter-spacing: .19em;
+    }
+    .date-line::before,
+    .date-line::after {
+      content: "";
+      width: 44px;
+      height: 1px;
+      opacity: .62;
+      background: linear-gradient(90deg, transparent, var(--copper-light));
+    }
+    .date-line::after { transform: scaleX(-1); }
+    .mast-kicker {
+      margin: clamp(17px, 3.4svh, 28px) 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .34em;
+    }
+    .masthead h1 {
+      margin: 9px 0 0;
+      color: var(--cream);
+      font-size: clamp(25px, 7vw, 30px);
+      font-weight: 500;
+      line-height: 1.48;
+      letter-spacing: .11em;
+    }
+    .mast-subtitle {
+      margin: 7px 0 0;
+      color: var(--copper-light);
+      font-size: 13px;
+      letter-spacing: .19em;
+    }
+    .diamond-rule {
+      width: 94px;
+      height: 9px;
+      margin: 13px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .diamond-rule::before,
+    .diamond-rule::after {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: var(--copper);
+    }
+    .diamond-rule span {
+      width: 5px;
+      height: 5px;
+      border: 1px solid var(--copper-light);
+      transform: rotate(45deg);
+    }
+
+    .envelope-stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      min-height: 285px;
+      display: grid;
+      place-items: center;
+      perspective: 1100px;
+    }
+    .stage-note {
+      position: absolute;
+      top: clamp(7px, 2.4svh, 22px);
+      left: 0;
+      width: 100%;
+      min-height: 22px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+      letter-spacing: .14em;
+      text-align: center;
+    }
+    .envelope-wrap {
+      position: relative;
+      width: min(308px, calc(100vw - 40px));
+      max-width: 100%;
+      aspect-ratio: 308 / 204;
+      margin-top: clamp(35px, 7svh, 58px);
+      transform-style: preserve-3d;
+    }
+    .envelope-rotor {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transform: rotateY(0deg);
+      transition: transform var(--flip-duration) var(--ease);
+    }
+    .experience[data-side="back"] .envelope-rotor { transform: rotateY(180deg); }
+    .experience[data-phase="turning"] .envelope-rotor { will-change: transform; }
+    .envelope-face {
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--copper);
+      background:
+        repeating-linear-gradient(0deg, transparent 0 24px, rgba(95,72,40,.024) 25px),
+        linear-gradient(145deg, var(--paper), #ECDFC7);
+      box-shadow: 0 22px 36px rgba(4, 23, 18, .34);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .envelope-face::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      z-index: 20;
+      border: 1px solid rgba(128, 85, 47, .34);
+      pointer-events: none;
+    }
+    .envelope-front {
+      display: grid;
+      place-items: center;
+      transform: translateZ(1px);
+    }
+    .envelope-corners { inset: 16px; z-index: 2; opacity: .72; }
+    .address-block {
+      position: relative;
+      z-index: 3;
+      width: 82%;
+      color: var(--ink);
+      text-align: center;
+    }
+    .address-caption {
+      margin: 0 0 12px;
+      color: var(--seal);
+      font-size: 10px;
+      letter-spacing: .27em;
+    }
+    .address-title {
+      margin: 0;
+      font-size: clamp(20px, 5.8vw, 23px);
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: .16em;
+    }
+    .address-rule {
+      display: block;
+      width: 78px;
+      height: 1px;
+      margin: 13px auto 12px;
+      background: var(--copper);
+      opacity: .68;
+    }
+    .address-from {
+      margin: 0;
+      color: var(--seal);
+      font-family: var(--latin), var(--serif);
+      font-size: 10px;
+      letter-spacing: .17em;
+    }
+    .address-from b {
+      margin-left: 5px;
+      font-family: var(--serif);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: .13em;
+    }
+
+    .envelope-back {
+      overflow: visible;
+      transform: rotateY(180deg) translateZ(1px);
+    }
+    .back-base {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background:
+        linear-gradient(31deg, transparent 49.6%, rgba(128,85,47,.24) 50%, transparent 50.4%),
+        linear-gradient(-31deg, transparent 49.6%, rgba(128,85,47,.24) 50%, transparent 50.4%);
+      pointer-events: none;
+    }
+    .letter-slip {
+      position: absolute;
+      left: 7.4%;
+      right: 7.4%;
+      top: 8.5%;
+      z-index: 3;
+      height: 85%;
+      padding: 19px 21px;
+      color: var(--ink);
+      background:
+        repeating-linear-gradient(0deg, transparent 0 25px, rgba(128,85,47,.045) 26px),
+        linear-gradient(152deg, var(--paper), #ECDFC7);
+      border: 1px solid rgba(128, 85, 47, .45);
+      box-shadow: 0 10px 20px rgba(57, 42, 24, .15);
+      transform: translateY(0);
+      transition: transform var(--sheet-duration) var(--ease);
+    }
+    .letter-slip::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(173, 125, 71, .22);
+    }
+    .slip-kicker {
+      position: relative;
+      margin: 0;
+      color: var(--seal);
+      font-size: 10px;
+      letter-spacing: .22em;
+    }
+    .slip-kicker,
+    .slip-title,
+    .slip-signature {
+      opacity: 0;
+      transition: opacity .18s ease;
+    }
+    .slip-title {
+      position: relative;
+      margin: 10px 0 0;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: .12em;
+    }
+    .slip-signature {
+      position: absolute;
+      right: 20px;
+      bottom: 16px;
+      margin: 0;
+      color: var(--seal);
+      font-size: 11px;
+      letter-spacing: .1em;
+    }
+    .experience[data-sheet="out"] .letter-slip { transform: translateY(-74%); }
+    .experience[data-sheet="out"] .slip-kicker,
+    .experience[data-sheet="out"] .slip-title,
+    .experience[data-sheet="out"] .slip-signature { opacity: 1; }
+    .experience[data-phase="letter-extracting"] .letter-slip { will-change: transform; }
+
+    .pocket-sides {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .pocket-sides::before,
+    .pocket-sides::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      width: 61%;
+      height: 92%;
+      border-top: 1px solid rgba(128, 85, 47, .34);
+      background: linear-gradient(160deg, #EADCC2, var(--paper-warm));
+    }
+    .pocket-sides::before {
+      left: -8%;
+      clip-path: polygon(0 0, 100% 100%, 0 100%);
+    }
+    .pocket-sides::after {
+      right: -8%;
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    }
+    .pocket-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 5;
+      height: 64%;
+      clip-path: polygon(0 100%, 50% 17%, 100% 100%);
+      background: linear-gradient(180deg, var(--paper), var(--paper-warm));
+      border-bottom: 1px solid var(--copper);
+      pointer-events: none;
+    }
+    .flap {
+      position: absolute;
+      left: -1px;
+      right: -1px;
+      top: -1px;
+      z-index: 7;
+      height: 60%;
+      transform-origin: 50% 0;
+      transform-style: preserve-3d;
+      transform: rotateX(0deg);
+      transition:
+        transform var(--flap-duration) var(--ease),
+        z-index 0s linear var(--flap-duration);
+      pointer-events: none;
+    }
+    .flap-face {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flap-outer {
+      background: linear-gradient(170deg, var(--paper), #DFCFAF);
+      border-top: 1px solid var(--copper);
+    }
+    .flap-outer::after {
+      content: "";
+      position: absolute;
+      left: 11%;
+      right: 11%;
+      top: 15%;
+      height: 1px;
+      opacity: .66;
+      background: linear-gradient(90deg, transparent, var(--copper), transparent);
+    }
+    .flap-inner {
+      transform: rotateX(180deg);
+      background:
+        repeating-linear-gradient(96deg, transparent 0 9px, rgba(128,85,47,.025) 10px 11px),
+        var(--paper-warm);
+      border-top: 1px solid rgba(128, 85, 47, .4);
+    }
+    .experience[data-flap="open"] .flap {
+      z-index: 2;
+      transform: rotateX(180deg);
+    }
+    .experience[data-phase="flap-opening"] .flap { will-change: transform; }
+    .seal-button {
+      position: absolute;
+      left: 50%;
+      top: 43.5%;
+      z-index: 9;
+      width: 52px;
+      height: 52px;
+      min-width: 52px;
+      min-height: 52px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255,255,255,.16), transparent 24%),
+        var(--seal);
+      border: 1px solid var(--copper-light);
+      border-radius: 50%;
+      box-shadow: 0 5px 12px rgba(69,43,20,.25), inset 0 0 0 4px rgba(213,180,124,.15);
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1;
+      transform: translate(-50%, -50%) scale(1);
+      transition: opacity var(--seal-duration) ease, transform var(--seal-duration) var(--ease);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .seal-button::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(213,180,124,.45);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .seal-button:disabled { cursor: default; }
+    .experience[data-seal="released"] .seal-button {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(.4);
+      pointer-events: none;
+    }
+    .experience[data-phase="seal-releasing"] .seal-button { will-change: transform, opacity; }
+
+    .envelope-controls {
+      position: relative;
+      z-index: 3;
+      flex: none;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .primary-action,
+    .paper-action,
+    .music-control {
+      min-width: 120px;
+      min-height: 46px;
+      padding: 10px 20px;
+      border: 1px solid var(--copper-light);
+      border-radius: 0;
+      color: var(--forest-deep);
+      background: var(--copper-light);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: .14em;
+      box-shadow: 0 9px 24px rgba(5,24,19,.22);
+      cursor: pointer;
+      transition: transform .2s ease, color .2s ease, background .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .primary-action:active,
+    .paper-action:active,
+    .music-control:active { transform: translateY(1px); }
+    .primary-action:disabled,
+    .paper-action:disabled { opacity: .55; cursor: default; }
+    .envelope-progress {
+      margin: 0;
+      color: var(--muted);
+      font-family: var(--latin);
+      font-size: 10px;
+      letter-spacing: .16em;
+    }
+
+    /* 阅读界面 */
+    .reader-view {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      min-width: 0;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        10px
+        max(10px, env(safe-area-inset-bottom));
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition:
+        opacity var(--view-duration) ease,
+        transform var(--view-duration) var(--ease),
+        visibility 0s linear var(--view-duration);
+    }
+    .experience[data-view="reader"] .reader-view {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+      transition-delay: 0s;
+    }
+    .paper {
+      position: relative;
+      width: min(calc(100% - 12px), 520px);
+      height: min(720px, calc(100svh - 20px));
+      height: min(720px, calc(100dvh - 20px));
+      min-width: 0;
+      min-height: 0;
+      padding: clamp(34px, 6svh, 42px) clamp(27px, 7vw, 34px) clamp(23px, 4svh, 30px);
+      display: flex;
+      flex-direction: column;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 17%, rgba(128,85,47,.045) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 80% 72%, rgba(38,54,47,.035) 0 1px, transparent 1.5px),
+        repeating-linear-gradient(97deg, transparent 0 13px, rgba(128,85,47,.018) 14px 15px),
+        linear-gradient(145deg, var(--paper), #EFE2CB 70%, var(--paper-warm));
+      border: 1px solid rgba(173,125,71,.72);
+      box-shadow: 0 24px 55px rgba(4,23,18,.34);
+      overflow: hidden;
+    }
+    .paper::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(128,85,47,.32);
+      pointer-events: none;
+    }
+    .paper-corners { inset: 17px; z-index: 1; opacity: .48; }
+    .paper-header,
+    .paper-progress,
+    .page-viewport { position: relative; z-index: 2; }
+    .paper-header {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--seal);
+      font-family: var(--latin), var(--serif);
+      font-size: 11px;
+      letter-spacing: .1em;
+    }
+    .paper-header time { white-space: nowrap; }
+    .paper-count { font-family: var(--latin); letter-spacing: .14em; }
+    .paper-progress {
+      flex: none;
+      height: 1px;
+      margin-top: 13px;
+      overflow: hidden;
+      background: rgba(128,85,47,.22);
+    }
+    .paper-progress-fill {
+      display: block;
+      width: 10%;
+      height: 100%;
+      background: var(--seal);
+      transform-origin: left center;
+      transition: width var(--page-duration) var(--ease);
+    }
+    .page-viewport {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .letter-page {
+      position: absolute;
+      inset: 0;
+      min-width: 0;
+      padding: clamp(23px, 5svh, 44px) 1px 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(16px);
+      pointer-events: none;
+      transition:
+        opacity var(--page-duration) ease,
+        transform var(--page-duration) var(--ease),
+        visibility 0s linear var(--page-duration);
+    }
+    .letter-page.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      pointer-events: auto;
+      transition-delay: 0s;
+    }
+    .letter-page.is-leaving {
+      opacity: 0;
+      visibility: visible;
+      transform: translateX(-16px);
+      pointer-events: none;
+    }
+    .page-mark {
+      flex: none;
+      margin: 0;
+      color: var(--seal);
+      font-family: var(--latin);
+      font-size: 10px;
+      letter-spacing: .18em;
+    }
+    .page-message {
+      width: 100%;
+      max-width: 18em;
+      margin: auto 0;
+      transform: translateY(-3px);
+    }
+    .page-message h2 {
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(20px, 5.4vw, 25px);
+      font-weight: 500;
+      line-height: 1.76;
+      letter-spacing: .045em;
+      overflow-wrap: anywhere;
+    }
+    .page-support {
+      margin: 12px 0 0;
+      color: #3D4A44;
+      font-size: clamp(16px, 4.4vw, 19px);
+      line-height: 1.86;
+      letter-spacing: .045em;
+    }
+    .page-divider {
+      width: 76px;
+      height: 7px;
+      margin: 19px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .page-divider::before {
+      content: "";
+      width: 52px;
+      height: 1px;
+      background: rgba(128,85,47,.45);
+    }
+    .page-divider::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border: 1px solid var(--copper);
+      transform: rotate(45deg);
+    }
+    .paper-action {
+      flex: none;
+      align-self: flex-end;
+      min-width: 112px;
+      color: var(--cream);
+      background: var(--forest);
+      border-color: var(--forest);
+      box-shadow: 0 8px 18px rgba(38,54,47,.16);
+    }
+    .paper-action.replay-action {
+      color: var(--forest-deep);
+      background: transparent;
+      border-color: rgba(13,40,33,.62);
+      box-shadow: none;
+    }
+    .final-message { margin-top: auto; margin-bottom: auto; }
+    .final-message h2 { font-size: clamp(23px, 6vw, 28px); }
+    .final-lines {
+      margin: 12px 0 0;
+      color: #3D4A44;
+      font-size: clamp(16px, 4.4vw, 19px);
+      line-height: 1.85;
+      letter-spacing: .045em;
+    }
+    .final-signoff {
+      margin: 23px 0 0;
+      color: var(--seal);
+      text-align: right;
+    }
+    .final-signature {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: .13em;
+    }
+    .final-date {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--latin), var(--serif);
+      font-size: 11px;
+      letter-spacing: .08em;
+    }
+
+    /* 音频存在且可播放后，脚本才会移除 hidden。 */
+    .music-control {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 40;
+      min-width: 72px;
+      min-height: 44px;
+      padding: 8px 13px;
+      color: var(--cream);
+      background: var(--forest-deep);
+      border-color: rgba(213,180,124,.72);
+      box-shadow: 0 8px 20px rgba(4,23,18,.28);
+      font-size: 12px;
+    }
+
+    .primary-action:focus-visible,
+    .seal-button:focus-visible,
+    .music-control:focus-visible {
+      outline: 2px solid var(--cream);
+      outline-offset: 4px;
+    }
+    .paper-action:focus-visible,
+    .page-message h2:focus-visible,
+    .masthead h1:focus-visible {
+      outline: 2px solid var(--forest-deep);
+      outline-offset: 4px;
+    }
+    .masthead h1:focus-visible { outline-color: var(--copper-light); }
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+    .reset-snap *,
+    .reset-snap *::before,
+    .reset-snap *::after { transition: none !important; }
+
+    @media (hover: hover) {
+      .primary-action:hover,
+      .music-control:hover { background: var(--cream); }
+      .seal-button:hover { box-shadow: 0 7px 16px rgba(69,43,20,.3), inset 0 0 0 4px rgba(213,180,124,.2); }
+      .paper-action:hover { background: var(--forest-deep); }
+      .paper-action.replay-action:hover { color: var(--cream); background: var(--forest); }
+    }
+
+    @media (max-width: 340px), (max-height: 620px) {
+      .experience::before { inset: 8px; }
+      .experience::after { inset: 12px; }
+      .outer-corners { inset: 15px; }
+      .envelope-view {
+        padding:
+          max(14px, env(safe-area-inset-top))
+          16px
+          max(12px, env(safe-area-inset-bottom));
+      }
+      .date-line { font-size: 10px; gap: 9px; }
+      .date-line::before, .date-line::after { width: 32px; }
+      .mast-kicker { margin-top: 8px; font-size: 10px; }
+      .masthead h1 { margin-top: 5px; font-size: 22px; }
+      .mast-subtitle { margin-top: 3px; font-size: 11px; }
+      .diamond-rule { margin-top: 7px; }
+      .envelope-stage { min-height: 260px; }
+      .stage-note { top: 3px; font-size: 11px; }
+      .envelope-wrap { margin-top: 31px; }
+      .envelope-controls { min-height: 59px; gap: 5px; }
+      .primary-action { min-height: 44px; padding-block: 8px; }
+      .paper {
+        width: calc(100% - 8px);
+        height: calc(100svh - 20px);
+        height: calc(100dvh - 20px);
+        padding: 27px 20px 16px;
+      }
+      .paper-corners { inset: 14px; }
+      .paper-progress { margin-top: 9px; }
+      .letter-page { padding-top: 17px; }
+      .page-message h2 { font-size: 18px; line-height: 1.72; }
+      .page-support, .final-lines { margin-top: 8px; font-size: 16px; line-height: 1.72; }
+      .page-divider { margin-top: 12px; }
+      .final-signoff { margin-top: 13px; }
+      .final-signature { font-size: 15px; }
+      .final-date { margin-top: 3px; }
+      .paper-action { min-height: 44px; padding-block: 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --flip-duration: .06s;
+        --seal-duration: .05s;
+        --flap-duration: .06s;
+        --sheet-duration: .07s;
+        --view-duration: .06s;
+        --page-duration: .06s;
+      }
+      .envelope-rotor,
+      .flap,
+      .letter-slip,
+      .letter-page,
+      .envelope-view,
+      .reader-view { transition-timing-function: ease !important; }
+    }
+  </style>
+</head>
+<body>
+  <main
+    class="experience"
+    id="letter-app"
+    data-view="envelope"
+    data-phase="front"
+    data-side="front"
+    data-seal="attached"
+    data-flap="closed"
+    data-sheet="inside"
+    data-page="0"
+    data-busy="false"
+    aria-busy="false"
+  >
+    <div class="ambient-grain" aria-hidden="true"></div>
+    <div class="outer-corners" aria-hidden="true"></div>
+
+    <section class="envelope-view" id="envelope-view" aria-labelledby="envelope-title">
+      <header class="masthead">
+        <p class="date-line" aria-label="日期：2026年7月18日">2026 · 07 · 18</p>
+        <p class="mast-kicker">一 封 家 书</p>
+        <h1 id="envelope-title" tabindex="-1">一封生日问候</h1>
+        <p class="mast-subtitle">给今天的您</p>
+        <div class="diamond-rule" aria-hidden="true"><span></span></div>
+      </header>
+
+      <div class="envelope-stage">
+        <p class="stage-note" id="stage-note">信已写好，请您亲手查看</p>
+
+        <div class="envelope-wrap">
+          <div class="envelope-rotor" id="envelope-rotor">
+            <section class="envelope-face envelope-front" id="front-face" aria-label="信封正面">
+              <div class="envelope-corners" aria-hidden="true"></div>
+              <div class="address-block">
+                <p class="address-caption">谨呈 · 七月十八日</p>
+                <p class="address-title">给今天的您</p>
+                <i class="address-rule" aria-hidden="true"></i>
+                <p class="address-from">FROM <b>李士博</b></p>
+              </div>
+            </section>
+
+            <section class="envelope-face envelope-back" id="back-face" aria-label="信封背面" aria-hidden="true">
+              <div class="back-base" aria-hidden="true"></div>
+
+              <article class="letter-slip" id="letter-slip" aria-hidden="true">
+                <p class="slip-kicker">BIRTHDAY LETTER</p>
+                <p class="slip-title">一封生日问候</p>
+                <p class="slip-signature">李士博</p>
+              </article>
+
+              <div class="pocket-sides" aria-hidden="true"></div>
+              <div class="pocket-bottom" aria-hidden="true"></div>
+
+              <div class="flap" id="envelope-flap" aria-hidden="true">
+                <span class="flap-face flap-outer"></span>
+                <span class="flap-face flap-inner"></span>
+              </div>
+
+              <button class="seal-button" id="seal-button" type="button" aria-label="打开封印" disabled>
+                <span aria-hidden="true">启</span>
+              </button>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="envelope-controls">
+        <button class="primary-action" id="view-envelope" type="button">查看信封</button>
+        <p class="envelope-progress" id="envelope-progress" aria-label="开封进度：第一步，共三步">01 / 03</p>
+      </div>
+    </section>
+
+    <article class="reader-view" id="reader-view" aria-label="生日问候信" aria-hidden="true" inert>
+      <div class="paper">
+        <div class="paper-corners" aria-hidden="true"></div>
+
+        <header class="paper-header">
+          <time datetime="2026-07-18">2026年7月18日</time>
+          <span class="paper-count" id="paper-count" aria-label="阅读进度：第1页，共10页">01 / 10</span>
+        </header>
+        <div class="paper-progress" aria-hidden="true">
+          <i class="paper-progress-fill" id="paper-progress-fill"></i>
+        </div>
+
+        <div class="page-viewport">
+          <section class="letter-page" data-letter-page="1" aria-labelledby="page-title-1" aria-hidden="true" inert hidden>
+            <p class="page-mark" aria-hidden="true">LETTER · 01</p>
+            <div class="page-message">
+              <h2 id="page-title-1" tabindex="-1">生日快乐。</h2>
+              <p class="page-support">今天想认真说几句，<br>都是平时不太会说的小事。</p>
+              <div class="page-divider" aria-hidden="true"></div>
+            </div>
+            <button class="paper-action next-page" type="button" aria-label="继续，前往第2页，共10页">继续</button>
+          </section>
+
+          <section class="letter-page" data-letter-page="2" aria-labelledby="page-title-2" aria-hidden="true" inert hidden>
+            <p class="page-mark" aria-hidden="true">LETTER · 02</p>
+            <div class="page-message">
+              <h2 id="page-title-2" tabindex="-1">平时上班已经很忙，</h2>
+              <p class="page-support">闲下来还总在蛋糕店里搭把手。</p>
+              <div class="page-divider" aria-hidden="true"></div>
+            </div>
+            <button class="paper-action next-page" type="button" aria-label="继续，前往第3页，共10页">继续</button>
+          </section>
+
+          <section class="letter-page" data-letter-page="3" aria-labelledby="page-title-3" aria-hidden="true" inert hidden>
+            <p class="page-mark" aria-hidden="true">LETTER · 03</p>
+            <div class="page-message">
+              <h2 id="page-title-3" tabindex="-1">送蛋糕、打料、收拾屋子。</h2>
+              <p class="page-support">哪里需要，您就在哪里。</p>
+              <div class="page-divider" aria-hidden="true"></div>
+            </div>
+            <button class="paper-action next-page" type="button" aria-label="继续，前往第4页，共10页">继续</button>
+          </section>
+
+          <section class="letter-page" data-letter-page="4" aria-labelledby="page-title-4" aria-hidden="true" inert hidden>
+            <p class="page-mark" aria-hidden="true">LETTER · 04</p>
+            <div class="page-message">
+              <h2 id="page-title-4" tabindex="-1">洗碗、做饭，</h2>
+              <p class="page-support">家里的大事小事，<br>您也从不躲着。</p>
+              <div class="page-divider" aria-hidden="true"></div>
+            </div>
+            <button class="paper-action next-page" type="button" aria-label="继续，前往第5页，共10页">继续</button>
+          </section>
+
+          <section class="letter-page" data-letter-page="5" aria-labelledby="page-title-5" aria-hidden="true" inert hidden>
+            <p class="page-mark" aria-hidden="true">LETTER · 05</p>
+            <div class="page-message">
+              <h2 id="page-title-5" tabindex="-1">我和弟弟有点什么事，</h2>
+              <p class="page-support">您总是第一个惦记。</p>
+              <div class="page-divider" aria-hidden="true"></div>
+            </div>
+            <button class="paper-action next-page" type="button" aria-label="继续，前往第6页，共10页">继续</button>
+          </section>
+
+          <section class="letter-page" data-letter-page="6" aria-labelledby="page-title-6" aria-hidden="true" inert hidden>
+            <p class="page-mark" aria-hidden="true">LETTER · 06</p>
+            <div class="page-message">
+              <h2 id="page-title-6" tabindex="-1">您很少把辛苦挂在嘴边，</h2>
+              <p class="page-support">做过的这些事，<br>也从不特意提。</p>
+              <div class="page-divider" aria-hidden="true"></div>
+            </div>
+            <button class="paper-action next-page" type="button" aria-label="继续，前往第7页，共10页">继续</button>
+          </section>
+
+          <section class="letter-page" data-letter-page="7" aria-labelledby="page-title-7" aria-hidden="true" inert hidden>
+            <p class="page-mark" aria-hidden="true">LETTER · 07</p>
+            <div class="page-message">
+              <h2 id="page-title-7" tabindex="-1">但这些，</h2>
+              <p class="page-support">我都看在眼里。</p>
+              <div class="page-divider" aria-hidden="true"></div>
+            </div>
+            <button class="paper-action next-page" type="button" aria-label="继续，前往第8页，共10页">继续</button>
+          </section>
+
+          <section class="letter-page" data-letter-page="8" aria-labelledby="page-title-8" aria-hidden="true" inert hidden>
+            <p class="page-mark" aria-hidden="true">LETTER · 08</p>
+            <div class="page-message">
+              <h2 id="page-title-8" tabindex="-1">您一直把这个家放在心上。</h2>
+              <p class="page-support">对妈妈，对我和弟弟，<br>也一直照顾得很用心。</p>
+              <div class="page-divider" aria-hidden="true"></div>
+            </div>
+            <button class="paper-action next-page" type="button" aria-label="继续，前往第9页，共10页">继续</button>
+          </section>
+
+          <section class="letter-page" data-letter-page="9" aria-labelledby="page-title-9" aria-hidden="true" inert hidden>
+            <p class="page-mark" aria-hidden="true">LETTER · 09</p>
+            <div class="page-message">
+              <h2 id="page-title-9" tabindex="-1">谢谢您一直包容我，</h2>
+              <p class="page-support">也一直惦记着我的成长。</p>
+              <div class="page-divider" aria-hidden="true"></div>
+            </div>
+            <button class="paper-action next-page" type="button" aria-label="继续，前往第10页，共10页">继续</button>
+          </section>
+
+          <section class="letter-page" data-letter-page="10" aria-labelledby="page-title-10" aria-hidden="true" inert hidden>
+            <p class="page-mark" aria-hidden="true">LETTER · 10</p>
+            <div class="page-message final-message">
+              <h2 id="page-title-10" tabindex="-1">祝您生日快乐。</h2>
+              <p class="final-lines">身体健康，工作顺心。<br>少些操劳，多些轻松。</p>
+              <div class="page-divider" aria-hidden="true"></div>
+              <div class="final-signoff">
+                <p class="final-signature">李士博</p>
+                <time class="final-date" datetime="2026-07-18">2026年7月18日</time>
+              </div>
+            </div>
+            <button class="paper-action replay-action" id="replay" type="button">再读一遍</button>
+          </section>
+        </div>
+      </div>
+    </article>
+
+    <p class="sr-only" id="experience-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  </main>
+
+  <!--
+    启用音乐：把真实的本地音频文件与本 HTML 放在同一目录，
+    然后取消下一行 audio 标签的注释并修改 src。
+    控件只会在浏览器确认音频可以播放后出现。
+  -->
+  <!-- <audio id="background-music" src="music.mp3" preload="metadata" loop></audio> -->
+  <button class="music-control" id="music-control" type="button" aria-pressed="false" hidden>音乐</button>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const app = document.getElementById("letter-app");
+      const envelopeView = document.getElementById("envelope-view");
+      const readerView = document.getElementById("reader-view");
+      const envelopeTitle = document.getElementById("envelope-title");
+      const viewButton = document.getElementById("view-envelope");
+      const sealButton = document.getElementById("seal-button");
+      const rotor = document.getElementById("envelope-rotor");
+      const flap = document.getElementById("envelope-flap");
+      const letterSlip = document.getElementById("letter-slip");
+      const frontFace = document.getElementById("front-face");
+      const backFace = document.getElementById("back-face");
+      const stageNote = document.getElementById("stage-note");
+      const envelopeProgress = document.getElementById("envelope-progress");
+      const paperCount = document.getElementById("paper-count");
+      const progressFill = document.getElementById("paper-progress-fill");
+      const pages = [...document.querySelectorAll(".letter-page")];
+      const status = document.getElementById("experience-status");
+      const replayButton = document.getElementById("replay");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      let runToken = 0;
+      let currentPage = -1;
+      let busy = false;
+      const stateLog = [{ phase: "front", time: performance.now() }];
+
+      function setBusy(value) {
+        busy = value;
+        app.dataset.busy = String(value);
+        app.setAttribute("aria-busy", String(value));
+      }
+
+      function announce(message) {
+        status.textContent = "";
+        window.setTimeout(() => { status.textContent = message; }, 16);
+      }
+
+      function setPhase(phase) {
+        app.dataset.phase = phase;
+        stateLog.push({
+          phase,
+          page: Number(app.dataset.page),
+          side: app.dataset.side,
+          seal: app.dataset.seal,
+          flap: app.dataset.flap,
+          sheet: app.dataset.sheet,
+          time: performance.now()
+        });
+        app.dispatchEvent(new CustomEvent("birthdayletter:statechange", {
+          detail: stateLog[stateLog.length - 1]
+        }));
+      }
+
+      function nextFrame() {
+        return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
+
+      function cssTimeToMs(value) {
+        const text = value.trim();
+        return text.endsWith("ms") ? parseFloat(text) : parseFloat(text) * 1000;
+      }
+
+      function transitionTime(element, property) {
+        const style = getComputedStyle(element);
+        const properties = style.transitionProperty.split(",").map(item => item.trim());
+        const durations = style.transitionDuration.split(",").map(cssTimeToMs);
+        const delays = style.transitionDelay.split(",").map(cssTimeToMs);
+        let maximum = 0;
+
+        properties.forEach((name, index) => {
+          if (name === property || name === "all") {
+            const duration = durations[index % durations.length] || 0;
+            const delay = delays[index % delays.length] || 0;
+            maximum = Math.max(maximum, duration + delay);
+          }
+        });
+        return maximum;
+      }
+
+      async function waitForMotion(element, property, token) {
+        const duration = transitionTime(element, property);
+        if (duration < 20) {
+          await nextFrame();
+          return token === runToken;
+        }
+
+        return new Promise(resolve => {
+          let finished = false;
+          const done = () => {
+            if (finished) return;
+            finished = true;
+            element.removeEventListener("transitionend", onEnd);
+            window.clearTimeout(timeout);
+            resolve(token === runToken);
+          };
+          const onEnd = event => {
+            if (event.target === element && event.propertyName === property) done();
+          };
+          const timeout = window.setTimeout(done, duration + 100);
+          element.addEventListener("transitionend", onEnd);
+        });
+      }
+
+      function updateEnvelopeCopy(phase) {
+        const content = {
+          front: ["信已写好，请您亲手查看", "01 / 03", "开封进度：第一步，共三步"],
+          turning: ["正在翻到信封背面", "01 / 03", "正在翻转信封"],
+          back: ["请轻触封印", "02 / 03", "开封进度：第二步，共三步"],
+          "seal-releasing": ["封印正在松开", "03 / 03", "开封进度：第三步，共三步"],
+          "seal-released": ["封印已经松开", "03 / 03", "开封进度：第三步，共三步"],
+          "flap-opening": ["正在打开封舌", "03 / 03", "开封进度：第三步，共三步"],
+          "flap-open": ["封舌已经打开", "03 / 03", "开封进度：第三步，共三步"],
+          "letter-extracting": ["正在取出信纸", "03 / 03", "开封进度：第三步，共三步"],
+          "letter-out": ["信纸已经取出", "03 / 03", "开封进度：第三步，共三步"]
+        }[phase];
+        if (!content) return;
+        stageNote.textContent = content[0];
+        envelopeProgress.textContent = content[1];
+        envelopeProgress.setAttribute("aria-label", content[2]);
+      }
+
+      async function turnEnvelope() {
+        if (busy || app.dataset.phase !== "front") return;
+        const token = ++runToken;
+        setBusy(true);
+        viewButton.disabled = true;
+        app.dataset.side = "back";
+        setPhase("turning");
+        updateEnvelopeCopy("turning");
+
+        if (!await waitForMotion(rotor, "transform", token)) return;
+        setPhase("back");
+        updateEnvelopeCopy("back");
+        frontFace.setAttribute("aria-hidden", "true");
+        backFace.setAttribute("aria-hidden", "false");
+        viewButton.hidden = true;
+        sealButton.disabled = false;
+        setBusy(false);
+        announce("已翻到信封背面，请打开封印");
+        sealButton.focus({ preventScroll: true });
+      }
+
+      async function openEnvelope() {
+        if (busy || app.dataset.phase !== "back") return;
+        const token = ++runToken;
+        setBusy(true);
+        sealButton.disabled = true;
+
+        app.dataset.seal = "released";
+        setPhase("seal-releasing");
+        updateEnvelopeCopy("seal-releasing");
+        if (!await waitForMotion(sealButton, "transform", token)) return;
+
+        setPhase("seal-released");
+        updateEnvelopeCopy("seal-released");
+        await nextFrame();
+        if (token !== runToken) return;
+
+        app.dataset.flap = "open";
+        setPhase("flap-opening");
+        updateEnvelopeCopy("flap-opening");
+        if (!await waitForMotion(flap, "transform", token)) return;
+
+        setPhase("flap-open");
+        updateEnvelopeCopy("flap-open");
+        await nextFrame();
+        if (token !== runToken) return;
+
+        app.dataset.sheet = "out";
+        setPhase("letter-extracting");
+        updateEnvelopeCopy("letter-extracting");
+        if (!await waitForMotion(letterSlip, "transform", token)) return;
+
+        setPhase("letter-out");
+        updateEnvelopeCopy("letter-out");
+        await nextFrame();
+        if (token !== runToken) return;
+        await enterReader(token);
+      }
+
+      function setPageAccessibility(page, active) {
+        page.hidden = !active;
+        page.inert = !active;
+        page.setAttribute("aria-hidden", String(!active));
+        const action = page.querySelector("button");
+        if (action) action.disabled = !active;
+      }
+
+      function updateReadingProgress(index) {
+        const number = index + 1;
+        const padded = String(number).padStart(2, "0");
+        app.dataset.page = String(number);
+        paperCount.textContent = `${padded} / 10`;
+        paperCount.setAttribute("aria-label", `阅读进度：第${number}页，共10页`);
+        progressFill.style.width = `${number * 10}%`;
+      }
+
+      function prepareFirstPage() {
+        pages.forEach(page => {
+          page.classList.remove("is-active", "is-leaving");
+          setPageAccessibility(page, false);
+        });
+        currentPage = 0;
+        const first = pages[0];
+        setPageAccessibility(first, true);
+        first.classList.add("is-active");
+        updateReadingProgress(0);
+      }
+
+      async function enterReader(token) {
+        prepareFirstPage();
+        readerView.inert = false;
+        readerView.setAttribute("aria-hidden", "false");
+        envelopeView.inert = true;
+        envelopeView.setAttribute("aria-hidden", "true");
+        app.dataset.view = "reader";
+        setPhase("entering-reader");
+
+        if (!await waitForMotion(readerView, "opacity", token)) return;
+        setPhase("reading");
+        setBusy(false);
+        announce("第1页，共10页");
+        pages[0].querySelector("h2").focus({ preventScroll: true });
+      }
+
+      async function advancePage() {
+        if (busy || app.dataset.phase !== "reading" || currentPage >= pages.length - 1) return;
+        const token = ++runToken;
+        const oldPage = pages[currentPage];
+        const nextIndex = currentPage + 1;
+        const newPage = pages[nextIndex];
+        setBusy(true);
+        pages.forEach(page => {
+          const action = page.querySelector("button");
+          if (action) action.disabled = true;
+        });
+
+        newPage.hidden = false;
+        newPage.inert = false;
+        newPage.setAttribute("aria-hidden", "false");
+        void newPage.offsetWidth;
+        oldPage.inert = true;
+        oldPage.setAttribute("aria-hidden", "true");
+        oldPage.classList.remove("is-active");
+        oldPage.classList.add("is-leaving");
+        newPage.classList.add("is-active");
+        currentPage = nextIndex;
+        updateReadingProgress(nextIndex);
+
+        if (!await waitForMotion(newPage, "transform", token)) return;
+        oldPage.classList.remove("is-leaving");
+        oldPage.hidden = true;
+        const action = newPage.querySelector("button");
+        if (action) action.disabled = false;
+        setBusy(false);
+        announce(`第${nextIndex + 1}页，共10页`);
+        newPage.querySelector("h2").focus({ preventScroll: true });
+      }
+
+      async function resetExperience() {
+        if (busy || app.dataset.phase !== "reading" || currentPage !== pages.length - 1) return;
+        const token = ++runToken;
+        setBusy(true);
+        setPhase("resetting");
+        app.dataset.view = "resetting";
+        readerView.inert = true;
+        readerView.setAttribute("aria-hidden", "true");
+
+        if (!await waitForMotion(readerView, "opacity", token)) return;
+        app.classList.add("reset-snap");
+        app.dataset.side = "front";
+        app.dataset.seal = "attached";
+        app.dataset.flap = "closed";
+        app.dataset.sheet = "inside";
+        app.dataset.page = "0";
+        currentPage = -1;
+        pages.forEach(page => {
+          page.classList.remove("is-active", "is-leaving");
+          setPageAccessibility(page, false);
+        });
+        progressFill.style.width = "10%";
+        paperCount.textContent = "01 / 10";
+        paperCount.setAttribute("aria-label", "阅读进度：第1页，共10页");
+        envelopeView.inert = false;
+        envelopeView.setAttribute("aria-hidden", "false");
+        frontFace.setAttribute("aria-hidden", "false");
+        backFace.setAttribute("aria-hidden", "true");
+        sealButton.disabled = true;
+        viewButton.hidden = false;
+        viewButton.disabled = false;
+        updateEnvelopeCopy("front");
+        app.dataset.view = "envelope";
+        setPhase("front");
+        void app.offsetWidth;
+        await nextFrame();
+        app.classList.remove("reset-snap");
+        setBusy(false);
+        announce("已回到信封正面");
+        envelopeTitle.focus({ preventScroll: true });
+      }
+
+      viewButton.addEventListener("click", turnEnvelope);
+      sealButton.addEventListener("click", openEnvelope);
+      document.querySelectorAll(".next-page").forEach(button => {
+        button.addEventListener("click", advancePage);
+      });
+      replayButton.addEventListener("click", resetExperience);
+
+      /* 只有真实音频通过 canplay 检测后才显示控件。 */
+      const audio = document.getElementById("background-music");
+      const musicControl = document.getElementById("music-control");
+      if (audio) {
+        const revealMusic = () => { musicControl.hidden = false; };
+        audio.addEventListener("canplay", revealMusic, { once: true });
+        audio.addEventListener("loadeddata", revealMusic, { once: true });
+        audio.addEventListener("error", () => { musicControl.hidden = true; });
+        audio.load();
+
+        musicControl.addEventListener("click", async () => {
+          if (audio.paused) {
+            try {
+              await audio.play();
+              musicControl.textContent = "暂停";
+              musicControl.setAttribute("aria-pressed", "true");
+            } catch (_) {
+              musicControl.textContent = "音乐";
+              musicControl.setAttribute("aria-pressed", "false");
+            }
+          } else {
+            audio.pause();
+            musicControl.textContent = "音乐";
+            musicControl.setAttribute("aria-pressed", "false");
+          }
+        });
+      }
+
+      /* 只读测试接口，便于静态部署前验证严格顺序与重置状态。 */
+      Object.defineProperty(window, "__birthdayLetter", {
+        value: Object.freeze({
+          getState: () => ({
+            view: app.dataset.view,
+            phase: app.dataset.phase,
+            side: app.dataset.side,
+            seal: app.dataset.seal,
+            flap: app.dataset.flap,
+            sheet: app.dataset.sheet,
+            page: Number(app.dataset.page),
+            busy
+          }),
+          getLog: () => stateLog.map(entry => ({ ...entry }))
+        }),
+        configurable: false,
+        writable: false
+      });
+    })();
+  </script>
+</body>
+</html>
